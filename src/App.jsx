@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
   MapPin,
@@ -178,6 +178,24 @@ const categoryStyles = {
   Market: "bg-orange-100 text-orange-800 border-orange-200",
 };
 
+function loadSavedData(key, fallbackData) {
+  try {
+    const saved = localStorage.getItem(key);
+    return saved ? JSON.parse(saved) : fallbackData;
+  } catch (error) {
+    console.error(`Could not load ${key}`, error);
+    return fallbackData;
+  }
+}
+
+function saveData(key, data) {
+  try {
+    localStorage.setItem(key, JSON.stringify(data));
+  } catch (error) {
+    console.error(`Could not save ${key}`, error);
+  }
+}
+
 function Pill({ children, className = "" }) {
   return (
     <span className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${className}`}>
@@ -204,10 +222,10 @@ function StatCard({ icon: Icon, label, value, detail }) {
 }
 
 function App() {
-  const [stops, setStops] = useState(initialStops);
-  const [checklist, setChecklist] = useState(initialChecklist);
-  const [places, setPlaces] = useState(initialPlaces);
-  const [budget, setBudget] = useState(initialBudget);
+  const [stops, setStops] = useState(() => loadSavedData("vietnamPlannerStops", initialStops));
+  const [checklist, setChecklist] = useState(() => loadSavedData("vietnamPlannerChecklist", initialChecklist));
+  const [places, setPlaces] = useState(() => loadSavedData("vietnamPlannerPlaces", initialPlaces));
+  const [budget, setBudget] = useState(() => loadSavedData("vietnamPlannerBudget", initialBudget));
   const [search, setSearch] = useState("");
   const [newStop, setNewStop] = useState({
     city: "",
@@ -228,6 +246,22 @@ function App() {
     cost: "",
     link: "",
   });
+
+  useEffect(() => {
+    saveData("vietnamPlannerStops", stops);
+  }, [stops]);
+
+  useEffect(() => {
+    saveData("vietnamPlannerChecklist", checklist);
+  }, [checklist]);
+
+  useEffect(() => {
+    saveData("vietnamPlannerPlaces", places);
+  }, [places]);
+
+  useEffect(() => {
+    saveData("vietnamPlannerBudget", budget);
+  }, [budget]);
 
   const completedTasks = checklist.filter((item) => item.done).length;
   const checklistProgress = checklist.length ? Math.round((completedTasks / checklist.length) * 100) : 0;
